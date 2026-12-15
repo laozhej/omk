@@ -17,6 +17,23 @@ function atLeast(version, floor) {
 	return true;
 }
 
+test("runtime security fixes reach both the workspace lock and the published CLI shrinkwrap", () => {
+	const shrinkwrap = JSON.parse(readFileSync(resolve(root, "packages/coding-agent/npm-shrinkwrap.json"), "utf8"));
+	const floors = new Map([
+		["cross-spawn", [7, 1, 1]],
+		["glob", [14, 0, 6]],
+		["minimatch", [11, 0, 8]],
+		["protobufjs", [7, 6, 6]],
+		["ws", [8, 23, 0]],
+	]);
+	for (const [file, data] of Object.entries({ lock, shrinkwrap })) {
+		for (const [path, entry] of Object.entries(data.packages)) {
+			const floor = floors.get(path.split("node_modules/").at(-1));
+			if (floor) assert.ok(atLeast(entry.version, floor), `${file}: ${path} ${entry.version} needs ${floor.join(".")} or later`);
+		}
+	}
+});
+
 test("locked Vitest and mocker versions include the supported security fixes", () => {
 	for (const name of ["vitest", "@vitest/mocker"]) {
 		const rows = Object.entries(lock.packages).filter(
@@ -24,7 +41,7 @@ test("locked Vitest and mocker versions include the supported security fixes", (
 		);
 		assert.ok(rows.length > 0, `${name} must be in the lockfile`);
 		for (const [path, entry] of rows) {
-			assert.ok(atLeast(entry.version, [4, 1, 11]), `${path}: vulnerable ${name} ${entry.version}`);
+			assert.ok(atLeast(entry.version, [4, 1, 12]), `${path}: vulnerable ${name} ${entry.version}`);
 		}
 	}
 });
@@ -39,14 +56,14 @@ test("no locked tinypool version retains the prototype-pollution worker gadgets"
 
 test("root Vitest peer resolution for Stryker cannot retain an old major", () => {
 	const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8"));
-	assert.ok(atLeast(pkg.devDependencies.vitest, [4, 1, 11]));
+	assert.ok(atLeast(pkg.devDependencies.vitest, [4, 1, 12]));
 	assert.equal(pkg.devDependencies["@vitest/coverage-v8"], pkg.devDependencies.vitest);
 });
 test("all workspace Vitest pins are patched and coverage versions stay aligned", () => {
 	for (const name of packages) {
 		const pkg = JSON.parse(readFileSync(resolve(root, "packages", name, "package.json"), "utf8"));
 		const version = pkg.devDependencies.vitest;
-		assert.ok(atLeast(version, [4, 1, 11]), `${name}: vulnerable Vitest pin ${version}`);
+		assert.ok(atLeast(version, [4, 1, 12]), `${name}: vulnerable Vitest pin ${version}`);
 		const coverage = pkg.devDependencies["@vitest/coverage-v8"];
 		if (coverage !== undefined) assert.equal(coverage, version, `${name}: coverage/Vitest mismatch`);
 	}

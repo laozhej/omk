@@ -15,7 +15,7 @@ test("mutation tooling remains pinned, development-only and outside ordinary che
 	assert.equal(manifest.scripts["test:mutation:dry"], "stryker run stryker.config.json --dryRunOnly");
 	assert.doesNotMatch(manifest.scripts.test, /stryker|mutation/);
 	assert.doesNotMatch(manifest.scripts.check, /stryker|mutation/);
-	assert.equal(manifest.overrides["@stryker-mutator/core"]["typed-rest-client"].qs, "6.16.0");
+	assert.equal(manifest.overrides["@stryker-mutator/core"]["typed-rest-client"].qs, "6.16.3");
 });
 
 test("mutation execution keeps a small local sandbox and no remote reporters", () => {
