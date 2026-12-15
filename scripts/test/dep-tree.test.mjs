@@ -237,6 +237,6 @@ describe("overrideVersionFor", () => {
 
 	it("reads the repository's own overrides", () => {
 		const overrides = readRootOverrides();
-		assert.equal(overrideVersionFor(overrides, ["@stryker-mutator/core", "typed-rest-client", "qs"], "6.16.0"), "6.16.0");
+		assert.equal(overrideVersionFor(overrides, ["@stryker-mutator/core", "typed-rest-client", "qs"], "6.16.3"), "6.16.3");
 	});
 });
